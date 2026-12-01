@@ -1,0 +1,8 @@
+method,majority_acc,mean_expert_acc,any_correct
+original,54.5,53.37,76.9
+normalized,54.0,51.67,75.1
+beta_binomial,56.5,53.57,76.0
+top_k_global,56.4,52.87,75.6
+best_single,54.3,54.3,54.3
+random_k,50.42,45.89,74.73
+oracle_any_model,,,96.4

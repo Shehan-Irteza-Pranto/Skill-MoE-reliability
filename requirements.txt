@@ -1,0 +1,10 @@
+# Python 3.10. vllm pulls in torch 2.5.1.
+vllm==0.7.1
+transformers>=4.48.2,<4.50
+sentence_transformers==3.4.1
+protobuf==5.28.3
+sentencepiece==0.2.0
+accelerate==1.0.1
+numpy
+pandas
+matplotlib

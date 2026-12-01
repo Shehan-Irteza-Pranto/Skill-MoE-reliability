@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this repository, please cite it and the Skill-MoE paper it builds on."
+title: "Skill-MoE reliability: stability of skill profiles and routing decisions"
+type: software
+authors:
+  - family-names: Pranto
+    given-names: Shehan Irteza
+repository-code: "https://github.com/Shehan-Irteza-Pranto/Skill-MoE-reliability"
+date-released: 2026-11-30
+references:
+  - type: article
+    title: "Skill-Based Mixture-of-Experts: Adaptive Routing for Heterogeneous Reasoning via Inferred Skills"
+    authors:
+      - family-names: Chen
+        given-names: Justin Chih-Yao
+      - family-names: Yun
+        given-names: Sukwon
+      - family-names: Stengel-Eskin
+        given-names: Elias
+      - family-names: Chen
+        given-names: Tianlong
+      - family-names: Bansal
+        given-names: Mohit
+    journal: "arXiv preprint arXiv:2503.05641"
+    year: 2025
+    url: "https://arxiv.org/abs/2503.05641"

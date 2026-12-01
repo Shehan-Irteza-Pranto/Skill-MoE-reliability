@@ -1,0 +1,5 @@
+method,mean_diff_vs_original,p2.5,p97.5,pct_resamples_better
+best_single,-4.075,-6.0,-1.043,0.0
+beta_binomial,0.828,-0.505,2.453,83.0
+normalized,-0.452,-2.257,1.152,31.0
+top_k_global,0.544,-0.7,2.357,71.0

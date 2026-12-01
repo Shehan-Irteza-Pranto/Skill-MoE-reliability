@@ -1,0 +1,4 @@
+method_a,method_b,same_expert_set_pct,mean_jaccard,questions_changed,within_skill_rank_tau
+original,normalized,32.2,0.6089,678,1.0
+original,beta_binomial,51.0,0.739,490,0.5979
+normalized,beta_binomial,43.1,0.6849,569,0.5979
