@@ -26,6 +26,16 @@ Keywords, the keyword mapping and the model answers are generated once and held
 fixed, and the router is deterministic, so the only thing that varies between
 conditions is the skill profile.
 
+![Overview of the reliability study](figures/flow_diagram.png)
+
+*Overview. (a) Keywords, the keyword mapping and all model answers are generated
+once and frozen. (b) For each resample of the validation set and each scoring
+variant, the skill profile is rebuilt and a deterministic router selects three
+experts per test question. (c) Each condition is evaluated for routing stability
+and majority-vote accuracy. The unseen-skill fallback shown in step 3 applies to
+the normalized and Beta-binomial scores; with the original score an unseen skill
+contributes 0. A vector version is in `figures/flow_diagram.pdf`.*
+
 ## Contents
 
 - [Two ways to reproduce](#two-ways-to-reproduce)
@@ -68,6 +78,7 @@ and model answers.
 ├── 05_analysis.py            step 5: bootstrap, validation-size and baseline experiments
 ├── requirements.txt
 ├── CITATION.cff
+├── figures/                  overview flow diagram (PNG, PDF)
 ├── data/                     question files from the original Skill-MoE repository
 ├── outputs/                  saved outputs of steps 1 to 4 (inputs of step 5)
 │   └── {MedMCQA,MMLU_Pro}/
