@@ -28,13 +28,16 @@ conditions is the skill profile.
 
 ![Overview of the reliability study](figures/flow_diagram.png)
 
-*Overview. (a) Keywords, the keyword mapping and all model answers are generated
-once and frozen. (b) For each resample of the validation set and each scoring
-variant, the skill profile is rebuilt and a deterministic router selects three
-experts per test question. (c) Each condition is evaluated for routing stability
-and majority-vote accuracy. The unseen-skill fallback shown in step 3 applies to
-the normalized and Beta-binomial scores; with the original score an unseen skill
-contributes 0. A vector version is in `figures/flow_diagram.pdf`.*
+*Overview (schematic; the cells, bars and dots are illustrative, not real data).
+(a) Keywords, the keyword mapping and all model answers are generated once and
+frozen. (b) For each resample of the validation set, the skill profile is
+rebuilt, scored with one of three variants, and used by a deterministic router
+to select three experts per test question. Most skills are supported by a single
+validation question, and some are unseen in a given resample (hatched columns).
+For an unseen skill, the normalized and Beta-binomial scores fall back to the
+model's global accuracy; the original score contributes 0. (c) Each condition is
+evaluated for routing stability and majority-vote accuracy. A vector version is
+in `figures/flow_diagram.pdf`.*
 
 ## Contents
 
