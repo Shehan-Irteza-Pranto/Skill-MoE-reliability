@@ -234,6 +234,46 @@ Other notes:
   differ. Model accuracies should land within a few points of
   `results/{task}/val_accuracy.csv`, and the conclusions should hold.
 
+### Adding the two excluded R1 models
+
+The paper's pool also contains two DeepSeek-R1 distilled models, which are left out
+here. To include them (not run for the saved results):
+
+1. Add them to `AGENT_MAP` in `common.py`:
+
+   ```python
+   "QwenR1": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+   "LlamaR1": "deepseek-ai/DeepSeek-R1-Distill-Llama-8B",
+   ```
+
+   Both are open models (no access request). Together they need about 31 GB of
+   disk.
+2. Check the answer parsing on a few questions first, because these models write a
+   long reasoning trace before the answer. The script prints how many answers
+   were unparsed:
+
+   ```bash
+   CUDA_VISIBLE_DEVICES=0 python 03_run_model.py --agent QwenR1 --limit 20
+   ```
+
+3. Run each model (expect 1 to 2 hours each on one 48 GB GPU):
+
+   ```bash
+   CUDA_VISIBLE_DEVICES=0 python 03_run_model.py --agent QwenR1
+   CUDA_VISIBLE_DEVICES=1 python 03_run_model.py --agent LlamaR1
+   ```
+
+4. Rerun step 5 with a new results folder, so the 14-model results are kept:
+
+   ```bash
+   SKILLMOE_RES_DIR=results_16 python 05_analysis.py
+   ```
+
+Steps 1, 2 and 4 of the pipeline do not need to be repeated: the questions, keywords
+and keyword mapping do not depend on the model pool. The paper's validation accuracy
+for the two models can be added to `PAPER_VAL_ACC` in `common.py`; without it that
+column is left empty for them.
+
 ## What the analysis computes
 
 Held fixed in every condition: the keywords, the test-to-validation keyword
@@ -315,7 +355,8 @@ Accuracy and routing stability against validation-set size, MedMCQA then MMLU-Pr
 ## Differences from the original Skill-MoE pipeline
 
 - **14 models instead of 16.** The two DeepSeek-R1 distilled models are left out
-  because their long reasoning traces make them slow.
+  because their long reasoning traces make them slow. See
+  [Adding the two excluded R1 models](#adding-the-two-excluded-r1-models).
 - **No aggregator.** Routing is evaluated by majority vote of the selected experts,
   to isolate the effect of the profiles. Accuracies are therefore not comparable
   with the paper's final numbers.
