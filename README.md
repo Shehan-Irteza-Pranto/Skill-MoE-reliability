@@ -138,10 +138,18 @@ account:
    The other 11 models are open and need no approval.
 3. **Create an access token** at <https://huggingface.co/settings/tokens>:
    "Create new token", type **Read**. Copy it once; treat it like a password.
-4. **Give the token to this machine** in one of two ways:
+4. **Install the Hugging Face command-line tool** (`hf`) in the `skillmoe`
+   environment:
 
    ```bash
-   huggingface-cli login          # paste the token when asked; it is saved in ~/.cache/huggingface/token
+   pip install -U "huggingface_hub<1.0"
+   ```
+
+   The `<1.0` bound keeps it compatible with the pinned transformers version.
+5. **Give the token to this machine** in one of two ways:
+
+   ```bash
+   hf auth login          # paste the token when asked; it is saved in ~/.cache/huggingface/token
    ```
 
    or, for the current shell only:
@@ -150,10 +158,10 @@ account:
    export HF_TOKEN=<your token>
    ```
 
-5. **Check it worked:**
+6. **Check it worked:**
 
    ```bash
-   huggingface-cli whoami
+   hf auth whoami
    ```
 
 Keep the token out of the repository: do not paste it into any script, notebook or
@@ -393,7 +401,7 @@ Accuracy and routing stability against validation-set size, MedMCQA then MMLU-Pr
 | Symptom | Cause and fix |
 |---|---|
 | `403 Client Error` / `GatedRepoError` in `logs/<Model>.log` | Access to that gated model has not been granted to your account yet. Accept the terms on the model page, wait for approval, then rerun that model. |
-| `401 Unauthorized` | No token found, or it is invalid. Run `huggingface-cli login` again. |
+| `401 Unauthorized` | No token found, or it is invalid. Run `hf auth login` again. |
 | CUDA out of memory | Another process is using the GPU (`nvidia-smi`), or the GPU is too small for the model. Run one model at a time with `GPUS="0"`. |
 | `tail: cannot open 'logs/run_all.log'` right after starting step 3 | The log is created a moment after launch. Run the `tail` command again. |
 | Step 2 says keyword files already exist | Intended; see the note on running step 2 once. Use a new `SKILLMOE_OUT_DIR`, or `--force` to replace them. |
