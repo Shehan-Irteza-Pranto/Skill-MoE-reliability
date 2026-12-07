@@ -3,17 +3,33 @@
 # the validation and test questions of both tasks. Safe to re-run: finished
 # model/task/split combinations are skipped.
 #
-# Usage:   bash run_all_models.sh            (uses GPUs 0 and 1)
-#          GPUS="0" bash run_all_models.sh   (single GPU)
+# Usage:   bash run_all_models.sh              (uses every GPU available to the job)
+#          GPUS="0 1" bash run_all_models.sh   (choose the GPUs yourself)
+# GPUs are taken from, in this order: the GPUS variable, CUDA_VISIBLE_DEVICES
+# (set by Slurm to the GPUs allocated to the job), then the list from nvidia-smi.
+# It works with one GPU or several; with no GPU it stops with an error.
 # Progress: tail -f logs/run_all.log     Per-model details: logs/<Model>.log
 # Exit status: 0 if every model finished, 1 if any model failed.
 
 cd "$(dirname "$0")" || exit 1
 mkdir -p logs
-GPUS=(${GPUS:-0 1})
+if [ -n "$GPUS" ]; then
+    GPUS=(${GPUS//,/ })
+elif [ -n "$CUDA_VISIBLE_DEVICES" ]; then
+    GPUS=(${CUDA_VISIBLE_DEVICES//,/ })
+elif command -v nvidia-smi > /dev/null 2>&1; then
+    GPUS=($(nvidia-smi --query-gpu=index --format=csv,noheader 2> /dev/null))
+else
+    GPUS=()
+fi
 # Small/fast models first so problems show up early.
 MODELS=(Phi Qwen Llama Gemma GLM Exaone Granite InternLM Mistral Mathstral QwenCode QwenMath DeepSeekMath BioLlama)
 SUMMARY=logs/run_all.log
+if [ ${#GPUS[@]} -eq 0 ]; then
+    echo "No GPU found (GPUS and CUDA_VISIBLE_DEVICES are empty and nvidia-smi lists none)." | tee "$SUMMARY"
+    echo "Step 3 needs at least one NVIDIA GPU. On a cluster, request one for the job." | tee -a "$SUMMARY"
+    exit 1
+fi
 echo "Started at $(date) on GPUs: ${GPUS[*]}" | tee "$SUMMARY"
 
 run_queue() {
