@@ -1,9 +1,12 @@
-"""Step 4 (CPU or GPU, about a minute): map each test keyword to the closest validation keyword.
+"""Step 4 (CPU, about a minute): map each test keyword to the closest validation keyword.
 
 Same method as the paper: Sentence-BERT (all-MiniLM-L6-v2) cosine similarity,
 nearest neighbour. The skill vocabulary is built from the FULL validation set and
 the mapping is computed once, so it stays fixed across every bootstrap resample,
 subset size and scoring method in step 5.
+
+Runs on the CPU by default, so it does not compete for GPU memory with step 3 (the
+embedding model is small). Pass --device cuda to use a GPU instead.
 
 Writes outputs/{task}/vocab.json and outputs/{task}/test_keywords_mapped.json.
 """
@@ -16,10 +19,11 @@ from common import OUT_DIR, TASKS, read_json, write_json
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--tasks", nargs="+", default=TASKS)
+    ap.add_argument("--device", default="cpu", help="cpu (default) or cuda / cuda:N")
     args = ap.parse_args()
 
     from sentence_transformers import SentenceTransformer
-    emb_model = SentenceTransformer("all-MiniLM-L6-v2")
+    emb_model = SentenceTransformer("all-MiniLM-L6-v2", device=args.device)
 
     for task in args.tasks:
         val_kw = read_json(OUT_DIR / task / "val_keywords.json")
