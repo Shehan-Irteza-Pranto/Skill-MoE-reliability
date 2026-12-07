@@ -221,10 +221,16 @@ export SKILLMOE_RES_DIR=$PWD/results_new
 
 Notes on step 3:
 
-- By default it uses GPUs 0 and 1, one model per GPU at a time. For a single GPU:
-  `GPUS="0" nohup bash run_all_models.sh > logs_run.txt 2>&1 &`.
+- It finds the GPUs by itself and runs one model per GPU at a time, so the same
+  command works with one GPU or several. Inside a Slurm job (for example on
+  Cheaha) it uses the GPUs allocated to the job (`CUDA_VISIBLE_DEVICES`); otherwise
+  it uses every GPU that `nvidia-smi` lists. To choose the GPUs yourself:
+  `GPUS="0 1" nohup bash run_all_models.sh > logs_run.txt 2>&1 &`.
+- With one GPU the 14 models run one after another, so step 3 takes about twice as
+  long as on two GPUs. With no GPU the script stops at once with `No GPU found`.
 - Progress: `tail -f logs/run_all.log`. The last lines say `All queues done` and how
-  many models failed. Per-model output is in `logs/<Model>.log`.
+  many models failed. Per-model output is in `logs/<Model>.log`. The script exits
+  with a non-zero status if any model failed.
 - It is safe to re-run: finished models are skipped. To run one model on its own, for
   example after a licence was approved:
   `CUDA_VISIBLE_DEVICES=0 python 03_run_model.py --agent BioLlama`.
@@ -402,7 +408,7 @@ Accuracy and routing stability against validation-set size, MedMCQA then MMLU-Pr
 |---|---|
 | `403 Client Error` / `GatedRepoError` in `logs/<Model>.log` | Access to that gated model has not been granted to your account yet. Accept the terms on the model page, wait for approval, then rerun that model. |
 | `401 Unauthorized` | No token found, or it is invalid. Run `hf auth login` again. |
-| CUDA out of memory | Another process is using the GPU (`nvidia-smi`), or the GPU is too small for the model. Run one model at a time with `GPUS="0"`. |
+| CUDA out of memory | Another process is using the GPU (`nvidia-smi`), or the GPU is too small for the model. Check that the job was given the GPU it is using, or choose a free one with `GPUS="0"`. |
 | `tail: cannot open 'logs/run_all.log'` right after starting step 3 | The log is created a moment after launch. Run the `tail` command again. |
 | Step 2 says keyword files already exist | Intended; see the note on running step 2 once. Use a new `SKILLMOE_OUT_DIR`, or `--force` to replace them. |
 | Step 5 says fewer than 4 models have outputs | Step 3 has not finished enough models, or `SKILLMOE_OUT_DIR` points to a different folder than the one used in step 3. |
