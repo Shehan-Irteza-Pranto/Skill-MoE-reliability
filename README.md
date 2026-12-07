@@ -10,7 +10,7 @@ per-skill scores estimated on a small validation set.
 validation questions. If the validation set were slightly different, would the same
 experts be chosen, and would accuracy change?
 
-**What this repository does.**
+**What this repository does**
 
 1. Rebuilds the skill profiles for MedMCQA and MMLU-Pro with 14 open models.
 2. Resamples the validation set 100 times (bootstrap) and measures how much the
@@ -50,6 +50,7 @@ in `figures/flow_diagram.pdf`.*
 - [What the analysis computes](#what-the-analysis-computes)
 - [Main results](#main-results)
 - [Differences from the original Skill-MoE pipeline](#differences-from-the-original-skill-moe-pipeline)
+- [Limitations](#limitations)
 - [Troubleshooting](#troubleshooting)
 - [Citation](#citation)
 - [Acknowledgements and licences](#acknowledgements-and-licences)
@@ -310,6 +311,23 @@ routing more stable without losing accuracy.
 - **1,000 sampled test questions per dataset** (stratified by category for
   MMLU-Pro), not the full test sets.
 - **QwenMath** uses `Qwen/Qwen2.5-Math-7B-Instruct`, the model listed in the paper.
+
+## Limitations
+
+- **The aggregator was not run.** Skill-MoE passes the experts' answers to an
+  aggregator model that writes the final answer. Here the experts are combined by
+  majority vote, so the results show how profile noise affects expert selection
+  and the vote, not how it affects the full system's final accuracy.
+- **14 of the paper's 16 models.** The two DeepSeek-R1 distilled models are
+  excluded. Stability and accuracy could differ with the full pool.
+- **Validation accuracy does not match the paper for every model.** On MedMCQA the
+  largest gaps are Mistral (62.9 here, 46.4 in the paper), InternLM (46.2 vs 55.6)
+  and QwenMath (28.2 vs 36.9); on MMLU-Pro the largest is BioLlama (31.4 vs 37.7).
+  The skill profiles studied here are therefore not the paper's exact profiles.
+  All models are listed in `results/{task}/val_accuracy.csv`.
+- **One generation run.** Keywords and model answers were generated once. The
+  bootstrap measures the effect of resampling validation questions, not the
+  run-to-run variation of keyword annotation or model answers.
 
 ## Troubleshooting
 
