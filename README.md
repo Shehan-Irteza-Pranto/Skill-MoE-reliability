@@ -186,6 +186,11 @@ SKILLMOE_RES_DIR=results_check python 05_analysis.py
 Options (`python 05_analysis.py --help`): number of bootstrap resamples, number of
 experts `k`, prior strength `kappa`, validation fractions, and seed.
 
+**Running the tests.** `python tests/test_analysis.py` (or `python -m pytest tests`
+if pytest is installed) checks the three scoring formulas on a hand-worked example,
+the unseen-skill fallback, and that routing returns the same experts every time. It
+takes a few seconds and needs no saved outputs.
+
 ## Path B: reproduce everything from scratch
 
 Write to a new output folder so the saved outputs stay available for comparison.
