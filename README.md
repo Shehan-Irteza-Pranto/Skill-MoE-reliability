@@ -294,6 +294,19 @@ changes little, because skill routing performs about the same as always using th
 three strongest models. Shrinking skill scores towards overall model accuracy makes
 routing more stable without losing accuracy.
 
+Figures for both datasets (click a figure to enlarge it):
+
+| | MedMCQA | MMLU-Pro |
+|---|---|---|
+| Skill-ranking stability by skill frequency | ![MedMCQA skill-ranking stability](results/MedMCQA/fig_skill_stability.png) | ![MMLU-Pro skill-ranking stability](results/MMLU_Pro/fig_skill_stability.png) |
+| Majority-vote accuracy with 95% bootstrap intervals | ![MedMCQA routing accuracy](results/MedMCQA/fig_routing_accuracy.png) | ![MMLU-Pro routing accuracy](results/MMLU_Pro/fig_routing_accuracy.png) |
+
+Accuracy and routing stability against validation-set size, MedMCQA then MMLU-Pro:
+
+![MedMCQA validation-set size](results/MedMCQA/fig_validation_size.png)
+
+![MMLU-Pro validation-set size](results/MMLU_Pro/fig_validation_size.png)
+
 ## Differences from the original Skill-MoE pipeline
 
 - **14 models instead of 16.** The two DeepSeek-R1 distilled models are left out
