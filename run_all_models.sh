@@ -6,6 +6,7 @@
 # Usage:   bash run_all_models.sh            (uses GPUs 0 and 1)
 #          GPUS="0" bash run_all_models.sh   (single GPU)
 # Progress: tail -f logs/run_all.log     Per-model details: logs/<Model>.log
+# Exit status: 0 if every model finished, 1 if any model failed.
 
 cd "$(dirname "$0")" || exit 1
 mkdir -p logs
@@ -35,4 +36,7 @@ for slot in "${!GPUS[@]}"; do
 done
 wait
 echo "All queues done at $(date)" | tee -a "$SUMMARY"
-grep -c FAILED "$SUMMARY" | xargs -I{} echo "{} model(s) failed" | tee -a "$SUMMARY"
+failed=$(grep -c FAILED "$SUMMARY")
+echo "$failed model(s) failed" | tee -a "$SUMMARY"
+# Exit with a non-zero status if any model failed, so the failure is not missed.
+[ "$failed" -eq 0 ] || exit 1
