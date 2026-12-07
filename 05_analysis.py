@@ -99,6 +99,21 @@ def profile_stats(D, w):
 
 
 def score_table(method, n, c, a, kappa):
+    """Per-skill score of every model, shape [M, S]. Higher is better.
+
+    Inputs come from profile_stats(): n[s] = validation questions with skill s,
+    c[m, s] = how many of them model m answered correctly, a[m] = model m's global
+    validation accuracy.
+
+      original       c - (n - c) = 2c - n          (#correct - #incorrect; grows with n)
+      normalized     (2c - n) / n = 2 * (c / n) - 1   (skill accuracy rescaled to [-1, 1])
+      beta_binomial  2 * (c + kappa * a) / (n + kappa) - 1
+                     (skill accuracy shrunk towards a; kappa acts as kappa extra
+                     questions answered at the global accuracy)
+
+    Unseen skill (n = 0): original gives 0; normalized and beta_binomial both give
+    2a - 1, the model's global accuracy on the same [-1, 1] scale.
+    """
     original = 2 * c - n
     if method == "original":
         return original
@@ -110,7 +125,16 @@ def score_table(method, n, c, a, kappa):
 
 
 def global_strength(n, c):
-    """Global competency, as in the original normalize_to_probability(temperature=0.5)."""
+    """Global competency, as in the original normalize_to_probability(temperature=0.5).
+
+    Returns g[m], one weight per model, summing to 1:
+      x[m] = sum over skills of (2c - n)     (the model's total `original` score)
+      if any x[m] is negative, shift all of them so the smallest becomes 1
+      g[m] = x[m]^2 / sum(x^2)               (temperature 0.5 means power 1 / 0.5 = 2)
+    If every x[m] is 0, all models get the same weight 1 / M.
+    It is always computed from the `original` counts, so it is the same for the three
+    scoring methods.
+    """
     x = (2 * c - n).sum(1)
     if x.min() < 0:
         x = x - x.min() + 1
@@ -119,7 +143,20 @@ def global_strength(n, c):
 
 
 def route(score, g, Tq, k):
-    """Deterministic version of recruit_agents(): top-k experts per test question."""
+    """Deterministic version of recruit_agents(): top-k experts per test question.
+
+    score[m, s] is a score table, g[m] the global strength, Tq[q, s] how many times
+    test question q uses skill s. For question q and model m:
+
+      local[q, m]  = sum over skills of Tq[q, s] * score[m, s]
+      weight[q, m] = local * g  if local > 0, else 0       (some model has local > 0)
+      weight[q, m] = (local - min over models of local + 1) * g   (no model has local > 0)
+
+    Weights are rounded to 12 decimals so floating-point noise cannot decide the order.
+    The k models with the largest weight are returned, best first. Tie-breaking rule:
+    equal weights are ordered by larger global strength g, then by position in the
+    model list. Nothing is random, so the same inputs always give the same experts.
+    """
     local = Tq @ score.T                                        # [Nt, M]
     positive = local > 0
     w_pos = np.where(positive, local, 0) * g
